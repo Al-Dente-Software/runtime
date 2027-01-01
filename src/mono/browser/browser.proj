@@ -237,6 +237,8 @@
       <_EmccLinkFlags Include="-s WASM_BIGINT=1" />
       <_EmccLinkFlags Include="-s EXPORT_NAME=&quot;'createDotnetRuntime'&quot;" />
       <_EmccLinkFlags Include="-s MODULARIZE=1" />
+      <!-- Emscripten 6.0.6 and newer don't link the C++ libraries by default when invoked as emcc -->
+      <_EmccLinkFlags Include="-s DEFAULT_TO_CXX=1" />
 
       <_EmccLinkFlags Include="-s ENVIRONMENT=&quot;web,webview,worker,node,shell&quot;" />
       <!-- remove -Wno-limited-postlink-optimizations once below issue is fixed

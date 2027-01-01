@@ -142,10 +142,12 @@ async function instantiateWasmWorker (
 
     // Instantiate from the module posted from the main thread.
     // We can just use sync instantiation in the worker.
-    const instance = new WebAssembly.Instance(Module.wasmModule!, imports);
+    const wasmModule = Module.wasmModule!;
+    const instance = new WebAssembly.Instance(wasmModule, imports);
     Module.wasmModule = null;
 
-    successCallback(instance, undefined);
+    // With MAIN_MODULE, emscripten reads the module's dylink metadata before it assigns the exports.
+    successCallback(instance, wasmModule);
     preRunWorker();
 }
 

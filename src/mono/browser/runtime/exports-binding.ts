@@ -144,6 +144,8 @@ export function replace_linker_placeholders (imports: WebAssembly.Imports) {
         if (shortName !== undefined) {
             const stubFn = env[shortName];
             if (typeof stubFn !== "function") throw new Error(`Expected ${shortName} to be a function`);
+            // With MAIN_MODULE, emscripten needs the signature to put the function into the wasm table.
+            (realFn as any).sig = (stubFn as any).sig;
             env[shortName] = realFn;
         }
     }

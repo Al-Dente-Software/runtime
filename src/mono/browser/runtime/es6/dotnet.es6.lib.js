@@ -61,12 +61,31 @@ const DotnetSupportLib = {
     $DOTNET: { setup },
 };
 
+// Signatures of the JS functions which native code takes the address of (see corebindings.c).
+// Emscripten needs them to create function pointers when linking with MAIN_MODULE.
+const signatures = {
+    SystemInteropJS_BindJSImportST: "pp",
+    SystemInteropJS_CancelPromise: "vi",
+    SystemInteropJS_InvokeJSFunction: "vip",
+    SystemInteropJS_InvokeJSImportST: "vip",
+    SystemInteropJS_InvokeJSImportSync: "vpp",
+    SystemInteropJS_ReleaseCSOwnedObject: "vi",
+    SystemInteropJS_ResolveOrRejectPromise: "vp",
+    SystemInteropJS_UninstallWebWorkerInterop: "v",
+    SystemJS_ConsoleClear: "v",
+    SystemJS_GetLocaleInfo: "ppipipip",
+    SystemJS_WarnAboutBlockingWait: "vpi",
+    mono_wasm_dump_threads: "v",
+    mono_wasm_schedule_synchronization_context: "v",
+};
+
 function createWasmImportStubsFrom(collection) {
     for (let functionName in collection) {
         if (functionName in DotnetSupportLib) throw new Error(`Function ${functionName} is already defined`);
         const runtime_idx = collection[functionName]
         const stub_fn = new Function(`return {runtime_idx:${runtime_idx}};//${functionName}`);
         DotnetSupportLib[functionName] = stub_fn;
+        if (functionName in signatures) DotnetSupportLib[`${functionName}__sig`] = signatures[functionName];
     }
 }
 

@@ -170,7 +170,7 @@
     <MicrosoftNETRuntimeEmscriptenVersion>$(MicrosoftDotNetApiCompatTaskPackageVersion)</MicrosoftNETRuntimeEmscriptenVersion>
     <NodePackageVersion>$(runtimewinx64MicrosoftNETCoreRuntimeWasmNodeTransportPackageVersion)</NodePackageVersion>
     <!-- The package path for python in src/mono/mono.proj needs to be updated if this changes-->
-    <EmsdkVersion>6.0.2</EmsdkVersion>
+    <EmsdkVersion>6.0.12</EmsdkVersion>
     <!-- WiX 5+ dependencies for MSI generation -->
     <WixPackageVersion>1.0.0-v3.14.0.5722</WixPackageVersion>
     <!-- BrowserDebugProxy libs -->

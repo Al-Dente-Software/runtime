@@ -288,7 +288,7 @@ function getNewWorker (modulePThread: PThreadLibrary): PThreadWorker {
 
     for (let i = 0; i < modulePThread.unusedWorkers.length; i++) {
         const worker = modulePThread.unusedWorkers[i];
-        if (worker.loaded) {
+        if (worker.info.isLoaded) {
             modulePThread.unusedWorkers.splice(i, 1);
             return worker;
         }

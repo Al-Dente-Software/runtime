@@ -444,6 +444,17 @@ async function createEmscriptenMain (): Promise<RuntimeAPI> {
 }
 
 async function createEmscriptenWorker (): Promise<EmscriptenModuleInternal> {
+    // Emscripten installs its own message handler only once dotnet.native.js is evaluated below.
+    // Hold the commands which arrive before that, they would be lost otherwise and the pthread would never start.
+    const earlyCommands: MessageEvent[] = [];
+    const holdCommand = (ev: MessageEvent) => {
+        if (typeof ev.data?.cmd === "number") {
+            ev.stopImmediatePropagation();
+            earlyCommands.push(ev);
+        }
+    };
+    self.addEventListener("message", holdCommand);
+
     setupPreloadChannelToMainThread();
 
     await loaderHelpers.afterConfigLoaded.promise;
@@ -467,14 +478,29 @@ async function createEmscriptenWorker (): Promise<EmscriptenModuleInternal> {
     await mono_download_assets();
 
     const CMD_LOAD = 1; // emscripten/src/lib/libpthread.js CMD_LOAD
+    self.removeEventListener("message", holdCommand);
+    const loadCommand = earlyCommands.find(ev => ev.data.cmd === CMD_LOAD)?.data;
     self.dispatchEvent(new MessageEvent("message", {
         data: {
             cmd: CMD_LOAD,
+            // only used with MAIN_MODULE: the side modules which the main thread loaded so far
+            dynamicLibraries: loadCommand?.dynamicLibraries ?? [],
+            sharedModules: loadCommand?.sharedModules ?? {},
             handlers: emscriptenModule.handlers,
             wasmMemory: emscriptenModule.wasmMemory,
             wasmModule: emscriptenModule.wasmModule
         }
     }));
+
+    // CMD_LOAD finishes asynchronously, so replay the rest in a later task.
+    // Messages posted meanwhile are queued behind it or by emscripten.
+    setTimeout(() => {
+        for (const ev of earlyCommands) {
+            if (ev.data.cmd !== CMD_LOAD) {
+                self.dispatchEvent(new MessageEvent("message", { data: ev.data, ports: [...ev.ports] }));
+            }
+        }
+    }, 0);
 
     return emscriptenModule;
 }
