@@ -138,7 +138,7 @@ function libBrowserHostFactory() {
         const name = String(exportName);
         if (name === "dotnetInitializeModule") continue;
         mergeBrowserHost[name] = () => "dummy";
-        assignExportsBuilder += `_${String(name)} = exports.${String(name)};\n`;
+        assignExportsBuilder += `exports.${String(name)}.sig = _${String(name)}.sig; _${String(name)} = exports.${String(name)};\n`;
     }
     for (const importName of explicitDeps) {
         explicitImportsBuilder += `_${importName}();\n`;
@@ -147,6 +147,7 @@ function libBrowserHostFactory() {
         return BROWSER_HOST.externalAssemblyProbe(pathPtr, outDataStartPtr, outSize);
     };
     mergeBrowserHost.BrowserHost_ExternalAssemblyProbe__proxy = "sync";
+    mergeBrowserHost.BrowserHost_ExternalAssemblyProbe__sig = "ippp";
     mergeBrowserHost.BrowserHost_InitializeDotnetCompleted = function (result, deputyThread, ioThread) {
         BROWSER_HOST.initializeDotnetCompleted(result, deputyThread, ioThread);
     };

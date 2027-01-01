@@ -4,7 +4,7 @@
 
 /* eslint-disable no-undef */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-var fetch = fetch || undefined; var dotnetNativeModuleLoaded = false; var dotnetInternals = null;
+var fetch = globalThis.fetch; var dotnetNativeModuleLoaded = false; var dotnetInternals = null;
 var dotnetWorkerR2RModules = [];
 if (typeof isPthread !== "undefined" && isPthread) {
     const onR2RModules = (data) => {
