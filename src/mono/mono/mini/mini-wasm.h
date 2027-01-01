@@ -90,7 +90,8 @@ typedef struct {
 #define MONO_ARCH_INTERPRETER_SUPPORTED 1
 #define MONO_ARCH_HAS_REGISTER_ICALL 1
 #define MONO_ARCH_HAVE_SDB_TRAMPOLINES 1
-#define MONO_ARCH_LLVM_TARGET_LAYOUT "e-m:e-p:32:32-i64:64-n32:64-S128"
+// Has to be the same as clang's, newer versions no longer complete an older layout.
+#define MONO_ARCH_LLVM_TARGET_LAYOUT "e-m:e-p:32:32-p10:8:8-p20:8:8-i64:64-i128:128-f128:64-n32:64-S128-ni:1:10:20"
 #ifdef TARGET_WASI
 #define MONO_ARCH_LLVM_TARGET_TRIPLE "wasm32-unknown-wasip2"
 #else
