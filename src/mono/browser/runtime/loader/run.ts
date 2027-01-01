@@ -388,11 +388,12 @@ async function initializeModules (es6Modules: [RuntimeModuleExportsInternal, Nat
 
         return emscriptenModule;
     });
+    // intentionally not awaited, mono_exit rejects dotnetReady which the caller waits for
     result.catch((error) => {
         if (error.message && error.message.toLowerCase().includes("out of memory")) {
-            throw new Error(".NET runtime has failed to start, because too much memory was requested. Please decrease the memory by adjusting EmccMaximumHeapSize.");
+            error = new Error(".NET runtime has failed to start, because too much memory was requested. Please decrease the memory by adjusting EmccMaximumHeapSize.");
         }
-        throw error;
+        mono_exit(1, error);
     });
 }
 
