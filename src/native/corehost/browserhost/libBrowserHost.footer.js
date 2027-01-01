@@ -86,7 +86,7 @@ function libBrowserHostFactory() {
             assignExportsBuilder += `BROWSER_HOST["externalAssemblyProbe"] = exports.${name};\n`;
         } else {
             mergeBrowserHost[name] = () => "dummy";
-            assignExportsBuilder += `_${String(name)} = exports.${String(name)};\n`;
+            assignExportsBuilder += `exports.${String(name)}.sig = _${String(name)}.sig; _${String(name)} = exports.${String(name)};\n`;
         }
     }
     for (const importName of explicitDeps) {

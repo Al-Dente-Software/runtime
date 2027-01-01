@@ -4,7 +4,7 @@
 
 /* eslint-disable no-undef */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-var fetch = fetch || undefined; var dotnetNativeModuleLoaded = false; var dotnetInternals;
+var fetch = globalThis.fetch; var dotnetNativeModuleLoaded = false; var dotnetInternals;
 export function dotnetInitializeModule(internals) {
     if (dotnetNativeModuleLoaded) throw new Error("Native module already loaded");
     dotnetNativeModuleLoaded = true;
