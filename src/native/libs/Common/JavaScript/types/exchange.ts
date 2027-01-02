@@ -8,7 +8,7 @@ import type { resolveRunMainPromise, rejectRunMainPromise, getRunMainPromise, ab
 import type { addOnExitListener, exit, isExited, isRuntimeRunning, quitNow } from "../loader/exit";
 
 import type { initializeCoreCLR, startMainInterop } from "../host/host";
-import type { installVfsFile, registerDllBytes, loadIcuData, registerPdbBytes, instantiateWebcilModule, getLoadedAssemblyBytes } from "../host/assets";
+import type { installVfsFile, registerDllBytes, loadIcuData, registerPdbBytes, instantiateWebcilModule, getLoadedAssemblyBytes, installThreadedR2RModule, attachThreadedR2RModule } from "../host/assets";
 import type { createPromiseCompletionSource, getPromiseCompletionSource, isControllablePromise } from "../loader/promise-completion-source";
 import type { fetchSatelliteAssemblies, fetchLazyAssembly } from "../loader/assets";
 
@@ -117,6 +117,8 @@ export type BrowserHostExports = {
     instantiateWebcilModule: typeof instantiateWebcilModule
     getLoadedAssemblyBytes: typeof getLoadedAssemblyBytes
     startMainInterop: typeof startMainInterop
+    installThreadedR2RModule: typeof installThreadedR2RModule
+    attachThreadedR2RModule: typeof attachThreadedR2RModule
 }
 
 export type BrowserHostExportsTable = [
@@ -128,6 +130,8 @@ export type BrowserHostExportsTable = [
     typeof instantiateWebcilModule,
     typeof getLoadedAssemblyBytes,
     typeof startMainInterop,
+    typeof installThreadedR2RModule,
+    typeof attachThreadedR2RModule,
 ]
 
 export type InteropJavaScriptExports = {
