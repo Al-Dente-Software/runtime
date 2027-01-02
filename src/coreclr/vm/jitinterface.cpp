@@ -2,6 +2,7 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 #include "common.h"
+#include <minipal/log.h>
 #include <inttypes.h>
 #include "jitinterface.h"
 #include "codeman.h"
@@ -13632,6 +13633,13 @@ PCODE UnsafeJitFunction(PrepareCodeConfig* config,
         if (ret)
         {
             sizeOfILCode = interpreterJitInfo.getMethodInfoInternal()->ILCodeSize;
+            static ConfigDWORD interpLog;
+            if (interpLog.val(CLRConfig::EXTERNAL_InterpLog) != 0)
+            {
+                StackSString name;
+                TypeString::AppendMethodInternal(name, ftn, TypeString::FormatNamespace | TypeString::FormatFullInst | TypeString::FormatSignature);
+                minipal_log_print_info("[interp] %s\n", name.GetUTF8());
+            }
 
 #ifdef FEATURE_READYTORUN_AUXILIARY_MODULES
             // Passing auxiliary state through the JIT-EE interface would allow direct
