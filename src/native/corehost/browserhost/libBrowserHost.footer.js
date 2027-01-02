@@ -94,7 +94,7 @@ function libBrowserHostFactory() {
                 }
             },
             selfInitialize: () => {
-                if (PTHREADS) {
+                if (typeof PThread !== "undefined") {
                     BROWSER_HOST.initializeR2RSharing();
                 }
                 if (typeof dotnetInternals !== "undefined") {

@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <WasmEnableThreads>true</WasmEnableThreads>
+    <RuntimeIdentifier>browser-threads-wasm</RuntimeIdentifier>
+    <PublishReadyToRun Condition="'$(PublishReadyToRun)' == ''">true</PublishReadyToRun>
+    <PublishReadyToRunComposite>true</PublishReadyToRunComposite>
     <WasmFingerprintAssets>false</WasmFingerprintAssets>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ProbeSideModule Condition="'$(ProbeSideModule)' == ''">false</ProbeSideModule>

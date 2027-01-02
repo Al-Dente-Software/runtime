@@ -54,12 +54,6 @@
     <!-- pinvoke_override.cpp provides the JavaScript interop entry points corerun needs. -->
     <_WasmLinkJavaScriptInterop>false</_WasmLinkJavaScriptInterop>
     <_WasmEmccEnvironment>node,shell,web</_WasmEmccEnvironment>
-    <!-- Node supports WASM_BIGINT, but the VS Code Node debugger's DWARF plugin
-         silently fails when it encounters WebAssembly BigInt values. -->
-    <_WasmEnableBigInt>$(CoreRunInBrowser)</_WasmEnableBigInt>
-    <!-- wasm64 needs BigInt to pass 64-bit pointers across the JavaScript boundary. -->
-    <_WasmEnableBigInt Condition="'$(TargetsWasm64)' == 'true'">true</_WasmEnableBigInt>
-    <_WasmEnableBigInt Condition="'$(_WasmEnableBigInt)' != 'true'">false</_WasmEnableBigInt>
     <WasmInitialHeapSize>134217728</WasmInitialHeapSize>
     <EmccMaximumHeapSize>4294967296</EmccMaximumHeapSize>
     <EmccStackSize>5MB</EmccStackSize>
