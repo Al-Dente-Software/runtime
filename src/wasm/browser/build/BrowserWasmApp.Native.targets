@@ -234,7 +234,8 @@
       <_EmccLinkStepArgs Include="-s ALLOW_MEMORY_GROWTH=1" />
       <_EmccLinkStepArgs Include="-s GROWABLE_ARRAYBUFFERS=0" />
       <_EmccLinkStepArgs Include="-s STACK_SIZE=$(EmccStackSize)" />
-      <_EmccLinkStepArgs Include="-s WASM_BIGINT=1" Condition="'$(_WasmEnableBigInt)' != 'false'" />
+      <!-- Emscripten 6.0.6 and newer don't link the C++ libraries by default when invoked as emcc -->
+      <_EmccLinkStepArgs Include="-s DEFAULT_TO_CXX=1" />
       <_EmccLinkStepArgs Include="-s WASM_BIGINT=0" Condition="'$(_WasmEnableBigInt)' == 'false'" />
 
       <!-- Module configuration -->

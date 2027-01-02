@@ -58,6 +58,7 @@ function libDotnetFactory() {
         // for imports with a 'p' in their __sig. Keep these in sync with entrypoints.c; 'p' is i32 on wasm32.
         SystemJS_GetLocaleInfo__sig: "ppipipip",
         SystemJS_RandomBytes__sig: "ipi",
+        SystemJS_ConsoleClear__sig: "v",
         SystemJS_RejectMainPromise__sig: "vpipi",
         ds_rt_websocket_create__sig: "ip",
         ds_rt_websocket_poll__sig: "ii",
