@@ -12,6 +12,8 @@
 
 
 #include "common.h"
+#include <minipal/log.h>
+#include "typestring.h"
 #include "vars.hpp"
 #include "eeconfig.h"
 #include "dllimport.h"
@@ -2203,6 +2205,16 @@ extern "C" void* STDCALL ExecuteInterpretedMethod(TransitionBlock* pTransitionBl
     int8_t *sp = threadContext->pStackPointer;
 
     InterpByteCodeStart* pInterpreterCode = dac_cast<PTR_InterpByteCodeStart>(byteCodeAddr);
+    static ConfigDWORD interpLog;
+    static uint32_t interpCalls;
+    DWORD every = interpLog.val(CLRConfig::EXTERNAL_InterpLog);
+    if (every > 1 && (++interpCalls % every) == 0)
+    {
+        MethodDesc* pMD = (MethodDesc*)pInterpreterCode->Method->methodHnd;
+        StackSString name;
+        TypeString::AppendMethodInternal(name, pMD, TypeString::FormatNamespace | TypeString::FormatFullInst);
+        minipal_log_print_info("[interp-call] %s\n", name.GetUTF8());
+    }
     if (pInterpreterCode->Method->unmanagedCallersOnly)
     {
         return ExecuteInterpretedMethodFromUnmanaged(
