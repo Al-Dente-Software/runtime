@@ -118,6 +118,8 @@ export async function installThreadedR2RModule(module: WebAssembly.Module, memor
         const install = instance.exports.installWebcilPayload as (size: number) => void;
         install(payloadSize);
         registerWebcilAssembly(payloadPtr, payloadSize, virtualPath);
+        // Workers attach it before they run a thread, see libBrowserHost.footer.js.
+        (_ems_ as any).BROWSER_HOST.shareR2RImage(image);
         return image;
     } catch (error) {
         _ems_._free(payloadPtr as any);

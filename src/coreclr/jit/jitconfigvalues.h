@@ -932,6 +932,7 @@ RELEASE_CONFIG_METHODSET(WasmPerformanceInstrumentation, "WasmPerformanceInstrum
 RELEASE_CONFIG_INTEGER(JitWasmEnableNewRegAlloc, "JitWasmEnableNewRegAlloc", 1)
 CONFIG_STRING(JitWasmDisableNewRegAllocRange, "JitWasmDisableNewRegAllocRange")
 CONFIG_STRING(JitWasmNewRegAllocRange, "JitWasmNewRegAllocRange")
+RELEASE_CONFIG_INTEGER(JitWasmThreads, "JitWasmThreads", 0)
 #endif // defined(TARGET_WASMARCH)
 
 // Allow to enregister locals with struct type.

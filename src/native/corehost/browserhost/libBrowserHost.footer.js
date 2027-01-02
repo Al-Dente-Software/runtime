@@ -41,7 +41,62 @@ function libBrowserHostFactory() {
     ];
     const mergeBrowserHost = {
         $BROWSER_HOST: {
+            r2rImages: [],
+            attachedR2RImages: 0,
+            // Called on the runtime owner for each installed image, before it starts a thread.
+            shareR2RImage: (image) => {
+                BROWSER_HOST.r2rImages.push(image);
+                for (const worker of PThread.unusedWorkers) {
+                    worker.postMessage({ dotnetR2RModules: [image] });
+                }
+            },
+            // Each worker has its own function table, which needs the image in the same place as the owner's.
+            attachR2RImages: () => {
+                const images = dotnetWorkerR2RModules;
+                for (; BROWSER_HOST.attachedR2RImages < images.length; BROWSER_HOST.attachedR2RImages++) {
+                    const image = images[BROWSER_HOST.attachedR2RImages];
+                    if (wasmTable.length > image.tableBase) {
+                        throw new Error(`The function table of this thread has ${wasmTable.length} entries, a ReadyToRun image needs its range at ${image.tableBase}.`);
+                    }
+                    wasmTable.grow(image.tableBase + image.tableSize - wasmTable.length);
+                    const instance = new WebAssembly.Instance(image.module, {
+                        webcil: {
+                            memory: wasmMemory,
+                            __memory_base: new WebAssembly.Global({ value: "i32", mutable: false }, image.payloadPtr),
+                            __table_base: new WebAssembly.Global({ value: "i32", mutable: false }, image.tableBase),
+                            __indirect_function_table: wasmTable,
+                            __stack_pointer: wasmExports.__stack_pointer,
+                            __coreclr_wasm_rtlrestorecontext_tag: wasmExports.__coreclr_wasm_rtlrestorecontext_tag,
+                            __async_continuation: wasmExports.__async_continuation,
+                        }
+                    });
+                    if (instance.exports.webcilVersion.value !== 3) {
+                        throw new Error("A thread can only attach an owner-installed ReadyToRun image.");
+                    }
+                }
+            },
+            initializeR2RSharing: () => {
+                if (ENVIRONMENT_IS_PTHREAD) {
+                    const threadInitTLS = PThread.threadInitTLS;
+                    PThread.threadInitTLS = function () {
+                        threadInitTLS.call(PThread);
+                        BROWSER_HOST.attachR2RImages();
+                    };
+                } else {
+                    const loadWasmModuleToWorker = PThread.loadWasmModuleToWorker;
+                    PThread.loadWasmModuleToWorker = function (worker) {
+                        const loaded = loadWasmModuleToWorker.call(PThread, worker);
+                        if (BROWSER_HOST.r2rImages.length > 0) {
+                            worker.postMessage({ dotnetR2RModules: BROWSER_HOST.r2rImages });
+                        }
+                        return loaded;
+                    };
+                }
+            },
             selfInitialize: () => {
+                if (PTHREADS) {
+                    BROWSER_HOST.initializeR2RSharing();
+                }
                 if (typeof dotnetInternals !== "undefined") {
                     BROWSER_HOST.dotnetInternals = dotnetInternals;
 

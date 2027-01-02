@@ -43,6 +43,9 @@ Copyright (c) .NET Foundation. All rights reserved.
          has not already added them from the strip properties above. -->
     <PublishReadyToRunCrossgen2ExtraArgs Condition="'$(PublishReadyToRunStripInliningInfo)' == 'true' and !$([System.String]::Copy('$(PublishReadyToRunCrossgen2ExtraArgs)').Contains('--strip-inlining-info'))">$(PublishReadyToRunCrossgen2ExtraArgs);--strip-inlining-info</PublishReadyToRunCrossgen2ExtraArgs>
     <PublishReadyToRunCrossgen2ExtraArgs Condition="'$(PublishReadyToRunStripDebugInfo)' == 'true' and !$([System.String]::Copy('$(PublishReadyToRunCrossgen2ExtraArgs)').Contains('--strip-debug-info'))">$(PublishReadyToRunCrossgen2ExtraArgs);--strip-debug-info</PublishReadyToRunCrossgen2ExtraArgs>
+    <!-- Lays out [ThreadStatic] fields per thread, and polls for garbage collections in loops. -->
+    <PublishReadyToRunCrossgen2ExtraArgs Condition="'$(RuntimeIdentifier)' == 'browser-threads-wasm'">$(PublishReadyToRunCrossgen2ExtraArgs);--target-single-threaded:false</PublishReadyToRunCrossgen2ExtraArgs>
+    <PublishReadyToRunCrossgen2CompositeExtraArgs Condition="'$(RuntimeIdentifier)' == 'browser-threads-wasm'">$(PublishReadyToRunCrossgen2CompositeExtraArgs);--webcil-shared-memory</PublishReadyToRunCrossgen2CompositeExtraArgs>
     <!-- Compile every assembly into one shared (large) version bubble. -->
     <PublishReadyToRunCrossgen2ExtraArgs>$(PublishReadyToRunCrossgen2ExtraArgs);--opt-cross-module:*</PublishReadyToRunCrossgen2ExtraArgs>
   </PropertyGroup>
@@ -178,7 +181,8 @@ Copyright (c) .NET Foundation. All rights reserved.
           Condition="'$(RuntimeIdentifier)' == 'browser-threads-wasm'"
           BeforeTargets="PrepareForReadyToRunCompilation;_ResolveWasmOutputs">
     <Error Condition="'$(_TargetingNET120OrLater)' != 'true'" Text="The browser-threads-wasm runtime identifier requires .NET 12 or later." />
-    <Error Condition="'$(PublishReadyToRun)' == 'true'" Text="PublishReadyToRun=true is not supported for browser-threads-wasm." />
+    <Error Condition="'$(PublishReadyToRun)' == 'true' and ('$(PublishReadyToRunComposite)' != 'true' or '$(WasmBundleCompositeComponents)' != 'true')"
+           Text="PublishReadyToRun=true for browser-threads-wasm requires PublishReadyToRunComposite and WasmBundleCompositeComponents." />
   </Target>
 
   <!-- Normal IL builds must ignore the R2R publish default. -->

@@ -1,6 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+import WasmEnableThreads from "consts:wasmEnableThreads";
 import type { JsModuleExports, JsAsset, AssemblyAsset, WasmAsset, IcuAsset, EmscriptenModuleInternal, WebAssemblyBootResourceType, AssetEntryInternal, PromiseCompletionSource, LoadBootResourceCallback, InstantiateWasmSuccessCallback, SymbolsAsset, AssetBehaviors } from "./types";
 
 import { dotnetAssert, dotnetLogger, dotnetInternals, dotnetBrowserHostExports, dotnetUpdateInternals, dotnetDiagnosticsExports, dotnetNativeBrowserExports, dotnetApi } from "./cross-module";
@@ -252,7 +253,11 @@ async function fetchWebcil(assetInternal: AssetEntryInternal, trackForStartup: b
         // Memory exists before Emscripten is ready to allocate the WebCIL payload.
         await nativeModulePromiseController.promise;
         const memory = dotnetNativeBrowserExports.getWasmMemory();
-        await dotnetBrowserHostExports.instantiateWebcilModule(module, memory, assetInternal.virtualPath!, assetInternal.tableSize, assetInternal.payloadSize, assetInternal.isBundle);
+        if (WasmEnableThreads && assetInternal.tableSize) {
+            await dotnetBrowserHostExports.installThreadedR2RModule(module, memory, assetInternal.virtualPath!, assetInternal.tableSize, assetInternal.payloadSize!);
+        } else {
+            await dotnetBrowserHostExports.instantiateWebcilModule(module, memory, assetInternal.virtualPath!, assetInternal.tableSize, assetInternal.payloadSize, assetInternal.isBundle);
+        }
     } finally {
         onDownloadedAsset(assetInternal);
     }
