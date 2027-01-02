@@ -15,7 +15,7 @@
   </ItemGroup>
   <PropertyGroup Condition="'$(ProbeSideModule)' == 'true'">
     <WasmBuildNative>true</WasmBuildNative>
-    <EmccExtraLDFlags>-sMAIN_MODULE=2 -sAUTOLOAD_DYLIBS=1 --js-library "$(MSBuildThisFileDirectory)../probe-native/signatures.js" "$(MSBuildThisFileDirectory)../probe-native/side.wasm"</EmccExtraLDFlags>
+    <EmccExtraLDFlags>-sMAIN_MODULE=2 -sAUTOLOAD_DYLIBS=1 "$(MSBuildThisFileDirectory)../probe-native/side.wasm"</EmccExtraLDFlags>
   </PropertyGroup>
   <ItemGroup Condition="'$(ProbeSideModule)' == 'true'">
     <NativeFileReference Include="$(MSBuildThisFileDirectory)../probe-native/probe_shim.c" />

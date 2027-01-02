@@ -5881,7 +5881,6 @@ MethodDesc* PInvoke::CreateCLRToNativeILStub(PInvokeStaticSigInfo* pSigInfo,
 }
 
 #ifdef TARGET_WASMARCH
-// Emitted by the portable call-helper scanner. Prebuilt runtimes need not define it.
 struct WasmPInvokeImport
 {
     const char* Module;
@@ -5889,7 +5888,8 @@ struct WasmPInvokeImport
     void* Function;
 };
 
-extern "C" const WasmPInvokeImport g_WasmPInvokeImports[] __attribute__((weak));
+// Null unless the portable call-helper scanner emitted the table, see wasm/pinvokeimports.cpp.
+const WasmPInvokeImport* GetWasmPInvokeImports();
 #endif // TARGET_WASMARCH
 
 namespace
@@ -5899,7 +5899,8 @@ namespace
     {
         STANDARD_VM_CONTRACT;
 
-        if (g_WasmPInvokeImports == nullptr)
+        const WasmPInvokeImport* imports = GetWasmPInvokeImports();
+        if (imports == nullptr)
             return nullptr;
 
         HRESULT hr = pMD->GetMDImport()->GetCustomAttributeByName(pMD->GetMemberDef(),
@@ -5908,7 +5909,7 @@ namespace
         if (hr != S_OK)
             return nullptr;
 
-        for (const WasmPInvokeImport* import = g_WasmPInvokeImports; import->Module != nullptr; import++)
+        for (const WasmPInvokeImport* import = imports; import->Module != nullptr; import++)
         {
             if (strcmp(import->Module, pMD->GetLibNameRaw()) == 0 &&
                 strcmp(import->EntryPoint, pMD->GetEntrypointName()) == 0)
