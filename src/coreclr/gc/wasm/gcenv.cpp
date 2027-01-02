@@ -23,8 +23,8 @@
 
 #include <unistd.h>
 
-#ifdef FEATURE_MULTITHREADING
 #include <errno.h>
+#ifdef FEATURE_MULTITHREADING
 #include <sched.h>
 #include <time.h>
 #endif
@@ -167,6 +167,38 @@ void GCToOSInterface::YieldThread(uint32_t switchCount)
 // details, we always zero the returned memory to match VirtualReserve's
 // "memory starts zeroed" contract.
 
+#ifdef TARGET_BROWSER
+// mimalloc, the allocator of threaded builds, gets its memory from emmalloc, in arenas of 32MB. A 16MB GC segment
+// with mimalloc's header only fits into an arena once, so each segment would take up 32MB. These are not linked
+// with Emscripten's other allocators, which don't have that problem.
+extern "C" __attribute__((weak)) void* emmalloc_memalign(size_t alignment, size_t size);
+extern "C" __attribute__((weak)) void emmalloc_free(void* ptr);
+#endif
+
+static int AllocatePages(void** address, size_t alignment, size_t size)
+{
+#ifdef TARGET_BROWSER
+    if (emmalloc_memalign != nullptr && emmalloc_free != nullptr)
+    {
+        *address = emmalloc_memalign(alignment, size);
+        return *address != nullptr ? 0 : ENOMEM;
+    }
+#endif
+    return posix_memalign(address, alignment, size);
+}
+
+static void FreePages(void* address)
+{
+#ifdef TARGET_BROWSER
+    if (emmalloc_memalign != nullptr && emmalloc_free != nullptr)
+    {
+        emmalloc_free(address);
+        return;
+    }
+#endif
+    free(address);
+}
+
 static void* VirtualReserveInner(size_t size, size_t alignment, uint32_t flags)
 {
     assert(!(flags & VirtualReserveFlags::WriteWatch) && "WriteWatch not supported on WASM");
@@ -176,7 +208,7 @@ static void* VirtualReserveInner(size_t size, size_t alignment, uint32_t flags)
     }
 
     void* pRetVal;
-    int result = posix_memalign(&pRetVal, alignment, size);
+    int result = AllocatePages(&pRetVal, alignment, size);
     if (result != 0)
     {
         return nullptr;
@@ -196,7 +228,7 @@ void* GCToOSInterface::VirtualReserve(size_t size, size_t alignment, uint32_t fl
 bool GCToOSInterface::VirtualRelease(void* address, size_t size)
 {
     (void)size;
-    free(address);
+    FreePages(address);
     return true;
 }
 
