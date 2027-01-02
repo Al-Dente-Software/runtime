@@ -34,6 +34,21 @@ function libDotnetInteropFactory() {
         SystemInteropJS_CancelPromisePost: "async",
         SystemInteropJS_ReleaseCSOwnedObjectPost: "async",
     };
+    // Signatures of the JS functions which native code takes the address of.
+    // Emscripten needs them to create function pointers when linking with MAIN_MODULE.
+    const signatures = {
+        SystemInteropJS_CancelPromise: "vi",
+        SystemInteropJS_CancelPromisePost: "vpi",
+        SystemInteropJS_InvokeJSFunction: "vip",
+        SystemInteropJS_InvokeJSFunctionSend: "vpip",
+        SystemInteropJS_InvokeJSImportAsyncPost: "vppp",
+        SystemInteropJS_InvokeJSImportSync: "vpp",
+        SystemInteropJS_InvokeJSImportSyncSend: "vppp",
+        SystemInteropJS_ReleaseCSOwnedObject: "vi",
+        SystemInteropJS_ReleaseCSOwnedObjectPost: "vpi",
+        SystemInteropJS_ResolveOrRejectPromise: "vp",
+        SystemInteropJS_ResolveOrRejectPromisePost: "vpp",
+    };
     const mergeDotnetInterop = {
         $DOTNET_INTEROP: {
             selfInitialize: () => {
@@ -60,6 +75,9 @@ function libDotnetInteropFactory() {
         mergeDotnetInterop[name] = exports[name];
         if (proxiedToMainThread[name]) {
             mergeDotnetInterop[name + "__proxy"] = proxiedToMainThread[name];
+        }
+        if (signatures[name]) {
+            mergeDotnetInterop[name + "__sig"] = signatures[name];
         }
     }
 

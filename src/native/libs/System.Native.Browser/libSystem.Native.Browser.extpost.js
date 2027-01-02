@@ -12,7 +12,7 @@ if (typeof isPthread !== "undefined" && isPthread) {
             dotnetWorkerR2RModules.push(...data.dotnetR2RModules);
         }
     };
-    if (isNode) {
+    if (typeof isNode !== "undefined" && isNode) {
         (await import('node:worker_threads')).parentPort.on('message', onR2RModules);
     } else {
         self.addEventListener('message', (e) => onR2RModules(e.data));

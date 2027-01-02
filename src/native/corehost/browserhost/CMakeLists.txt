@@ -23,6 +23,8 @@ add_library(BrowserHost-Static
     STATIC
     ${BROWSERHOST_STATIC_SOURCES}
 )
+# It takes the address of a JS function, which has to be relocatable for linking with MAIN_MODULE.
+target_compile_options(BrowserHost-Static PRIVATE -fPIC)
 set_target_properties(BrowserHost-Static PROPERTIES OUTPUT_NAME BrowserHost CLEAN_DIRECT_OUTPUT 1)
 
 target_link_libraries(BrowserHost-Static PRIVATE

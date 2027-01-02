@@ -52,12 +52,25 @@ function libDotnetFactory() {
         ? ["SystemJS_ResolveMainPromise", "SystemJS_RejectMainPromise", "SystemJS_MarkAsyncMain", "SystemJS_ConsoleClear"]
         : [];
 
+    // Signatures of the JS functions which native code takes the address of.
+    // Emscripten needs them to create function pointers when linking with MAIN_MODULE.
+    const signatures = {
+        SystemJS_ConsoleClear: "v",
+        SystemJS_GetLocaleInfo: "ppipipip",
+        SystemJS_MarkAsyncMain: "v",
+        SystemJS_RejectMainPromise: "vpipi",
+        SystemJS_ResolveMainPromise: "vi",
+    };
+
     for (const exportName of Reflect.ownKeys(exports)) {
         const name = String(exportName);
         if (name === "dotnetInitializeModule") continue;
         mergeDotnet[name] = exports[name];
         if (proxiedToMainThread.includes(name)) {
             mergeDotnet[name + "__proxy"] = "async";
+        }
+        if (signatures[name]) {
+            mergeDotnet[name + "__sig"] = signatures[name];
         }
     }
 
